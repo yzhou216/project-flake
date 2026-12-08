@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Yiyu Zhou <yiyu@yiyuzhou.io>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[package]
+name = "project-name"
+version = "0.1.0"
+edition = "2024"
+description = "project-name"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/yzhou216/project-name"
+include = ["/LICENSES", "/README.md", "/src"]

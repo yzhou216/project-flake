@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Yiyu Zhou <yiyu@yiyuzhou.io>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Init each combination of templates that a new project can start from into
+# a scratch repository, in the order the README gives, and run the checks of
+# the flake that results.  The templates come from the committed tree of
+# this checkout.  The exit status is the number of combinations that failed.
+
+set -u
+root=$(cd -- "$(dirname -- "$0")/.." && pwd)
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+failed=0
+
+for combination in base 'base rust'; do
+  dir=$scratch/${combination// /-}
+  printf '== %s\n' "$combination"
+  if (
+    set -e
+    git init --quiet "$dir"
+    cd "$dir"
+    for template in $combination; do
+      nix flake init --template "git+file://$root#$template"
+    done
+    git add --all
+    nix flake check --print-build-logs
+  ); then
+    printf 'ok %s\n' "$combination"
+  else
+    printf 'FAIL %s\n' "$combination"
+    failed=$((failed + 1))
+  fi
+done
+
+exit "$failed"
